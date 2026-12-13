@@ -1,37 +1,25 @@
 class Solution {
-private:
-    // vector<int> getlm(vector<int>& height){
-    //     vector<int> lm;
-    //     lm.push_back(height[0]);
-
-    //     for(int i = 1; i < height.size(); i++){
-    //         lm.push_back(max(lm[i-1], height[i]));
-    //     }
-    //     return lm;
-    // }
-
-    vector<int> getrm(vector<int>& height){
-        int n = height.size();
-        vector<int> rm(n);
-        rm[n-1] = height[n-1];
-
-        for(int i = n-2; i >= 0; i--){
-            rm[i] = max(rm[i+1], height[i]);
-        }
-        return rm;
-    }
 public:
     int trap(vector<int>& height) {
         int n = height.size();
-        // vector<int> lm = getlm(height);
-        vector<int> rm = getrm(height);
-        int lmax = height[0];
+        int lm = height[0];
+        int rm = height[n-1];
+        int l = 0;
+        int r = n-1;
         int t = 0;
 
-
-        for(int i = 0; i < n; i++){
-            lmax = max(lmax, height[i]);
-            t += min(lmax, rm[i]) - height[i];
+        while(l < r){
+            lm = max(lm, height[l]);
+            rm = max(rm, height[r]);
+            if(lm < rm){
+                // water can be bw lm and height[l]
+                t += lm - height[l];
+                l++;
+            } else {
+                // water can be bw rm and height[r]
+                t += rm - height[r];
+                r--;
+            }
         }
 
         return t;
