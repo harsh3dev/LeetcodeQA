@@ -1,23 +1,10 @@
 class Solution {
 private:
-    int countPairs(vector<int> &nums, int low, int mid, int high){
-        int count = 0;
-        int j = mid+1;
-        for(int i = low; i <= mid; i++){
-            while(j <= high && (1LL * nums[i]) > (1LL * nums[j] * 2)){
-                j++;
-            }
-
-            count += j - (mid + 1);
-        }
-
-        return count;
-    }
-    void merge(vector<int>& nums, int low, int mid, int high){
+    void merge(vector<int> &nums, int l, int mid, int h){
         vector<int> temp;
-        int i = low, j = mid+1;
-        while(i <= mid && j <= high){
-            if(nums[i] < nums[j]){
+        int i = l, j = mid+1;
+        while(i <= mid && j <= h){
+            if(nums[i] <= nums[j]){
                 temp.push_back(nums[i]);
                 i++;
             } else {
@@ -27,36 +14,52 @@ private:
         }
 
         while(i <= mid){
-            temp.push_back(nums[i++]);
+            temp.push_back(nums[i]);
+            i++;
         }
-        while(j <= high){
-            temp.push_back(nums[j++]);
+        while(j <= h){
+            temp.push_back(nums[j]);
+            j++;
         }
 
-        for(int i = 0; i < temp.size(); i++){
-            nums[low + i] = temp[i];
+        for(int x = 0; x < temp.size(); x++){
+            nums[l+x] = temp[x];
         }
+
+
     }
-    int mergeSort(vector<int>& nums, int low, int high){
+
+    int countPairs(vector<int> &nums, int l, int mid, int h) {
         int cnt = 0;
-        if(low >= high){
+        int j = mid+1;
+        for(int i = l; i <= mid; i++){
+            while(j <= h && (1LL * nums[i]) > (2LL * nums[j])){
+                j++;
+            }
+
+            cnt += j - (mid+1);
+        }
+
+        return cnt;
+    }
+
+    int mergeSort(vector<int> &nums, int l, int h){
+        int cnt = 0;
+        if(l >= h){
             return cnt;
         }
 
-        int mid = low + (high - low)/2;
-
-        cnt += mergeSort(nums, low, mid);
-        cnt += mergeSort(nums, mid+1, high);
-        cnt += countPairs(nums, low, mid, high);
-        merge(nums, low, mid, high);
-
+        int mid = l + (h-l)/2;
+        cnt += mergeSort(nums, l, mid);
+        cnt += mergeSort(nums, mid+1, h);
+        cnt += countPairs(nums, l, mid, h);
+        merge(nums, l, mid, h);
         return cnt;
     }
 public:
     int reversePairs(vector<int>& nums) {
         int n = nums.size();
-        return mergeSort(nums, 0, n-1);
+        int cnt = mergeSort(nums, 0, n-1);
+        return cnt;
     }
 };
-
-// here main intuituin is that, curr element depends on next elem, so if a,b,c,x,y,z are there where a,b,c is sorted in increasing and x,y,z is sorted in inc, then we can compare abc with xyz, without checking all pairs since if a can make pair with x and y, so b and c also can
